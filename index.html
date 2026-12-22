@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#800020" />
+  <title>A Letter for You</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=IM+Fell+English:ital@0;1&display=swap');
+
+    :root {
+      --burgundy: #800020;
+      --wine: #5b1025;
+      --ink: #382b27;
+      --paper: #f5ebdd;
+      --paper-light: #fff9ef;
+      --rose: #b98283;
+      --gold: #b18a52;
+      --muted: #806d61;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(128,0,32,.08), transparent 32%),
+        radial-gradient(ellipse at 85% 85%, rgba(177,138,82,.12), transparent 30%),
+        #e9ddcc;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .17;
+      z-index: 5;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+    }
+
+    button { font: inherit; }
+    .page {
+      width: min(100% - 32px, 760px);
+      margin: 0 auto;
+      padding: 28px 0 54px;
+      position: relative;
+    }
+    .topline {
+      text-align: center;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .24em;
+      font-size: .76rem;
+      margin: 4px 0 22px;
+    }
+    .frame {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid rgba(128,0,32,.25);
+      outline: 1px solid rgba(177,138,82,.48);
+      outline-offset: 6px;
+      box-shadow: 0 18px 55px rgba(57,35,25,.18);
+      min-height: 650px;
+      padding: clamp(24px, 6vw, 58px);
+      overflow: hidden;
+    }
+    .frame::before, .frame::after {
+      content: "✦";
+      position: absolute;
+      color: rgba(128,0,32,.34);
+      font-size: 22px;
+    }
+    .frame::before { top: 17px; left: 19px; }
+    .frame::after { bottom: 17px; right: 19px; }
+    .ornament {
+      text-align: center;
+      color: var(--gold);
+      letter-spacing: .5em;
+      margin: 0 0 22px;
+      font-size: .85rem;
+    }
+    .screen { display: none; animation: appear .7s ease both; }
+    .screen.active { display: block; }
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      font-weight: 500;
+      font-size: clamp(2.8rem, 8vw, 5.3rem);
+      line-height: .95;
+      color: var(--burgundy);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    h2 {
+      font-weight: 500;
+      font-size: clamp(2.2rem, 6vw, 3.5rem);
+      line-height: 1;
+      color: var(--burgundy);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .script {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(2.1rem, 7vw, 3.4rem);
+      color: var(--burgundy);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1.55;
+      max-width: 490px;
+      margin: 0 auto 28px;
+    }
+    .divider {
+      width: 110px;
+      height: 1px;
+      background: var(--gold);
+      margin: 25px auto;
+      position: relative;
+    }
+    .divider::after {
+      content: "❧";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-55%);
+      padding: 0 9px;
+      background: var(--paper);
+      color: var(--gold);
+      font-size: 1.2rem;
+    }
+    .envelope-wrap {
+      display: grid;
+      place-items: center;
+      margin: 35px auto 30px;
+      perspective: 900px;
+    }
+    .envelope {
+      width: min(310px, 82vw);
+      height: 205px;
+      position: relative;
+      background: #d8bfa8;
+      border: 1px solid #b9977e;
+      box-shadow: 0 14px 25px rgba(69,38,29,.18);
+      clip-path: polygon(0 0,100% 0,100% 100%,0 100%);
+    }
+    .envelope::before, .envelope::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    .envelope::before {
+      background: #c9a88e;
+      clip-path: polygon(0 0,50% 58%,100% 0);
+      border-bottom: 1px solid #b9977e;
+    }
+    .envelope::after {
+      background: #ead8c5;
+      clip-path: polygon(0 100%,50% 48%,100% 100%);
+    }
+    .seal {
+      position: absolute;
+      z-index: 2;
+      left: 50%; top: 55%;
+      transform: translate(-50%,-50%);
+      width: 57px; height: 57px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #a83b50, var(--burgundy) 65%, #4d091b);
+      box-shadow: 0 3px 8px rgba(55,0,15,.3);
+      display: grid;
+      place-items: center;
+      color: #e9c8a0;
+      font-size: 1.55rem;
+    }
+    .button {
+      border: 1px solid var(--burgundy);
+      background: var(--burgundy);
+      color: #fff8ef;
+      padding: 12px 25px;
+      min-width: 175px;
+      cursor: pointer;
+      letter-spacing: .08em;
+      font-size: 1rem;
+      transition: transform .2s, background .2s, box-shadow .2s;
+      box-shadow: 0 5px 14px rgba(91,16,37,.16);
+    }
+    .button:hover { background: var(--wine); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(91,16,37,.22); }
+    .button:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+    .button.secondary {
+      background: transparent;
+      color: var(--burgundy);
+      box-shadow: none;
+    }
+    .button.secondary:hover { background: rgba(128,0,32,.06); }
+    .center { text-align: center; }
+    .small-note {
+      color: var(--muted);
+      text-align: center;
+      font-size: .95rem;
+      font-style: italic;
+      margin-top: 17px;
+    }
+
+    .bouquet {
+      height: 250px;
+      width: min(100%, 390px);
+      margin: 8px auto 25px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .flower {
+      position: absolute;
+      width: 76px;
+      height: 76px;
+      animation: bloom .9s cubic-bezier(.2,.8,.2,1) both;
+      transform-origin: center;
+    }
+    .flower:nth-child(1) { left: 21%; top: 25%; transform: rotate(-18deg) scale(.9); animation-delay: .1s; }
+    .flower:nth-child(2) { left: 42%; top: 8%; transform: scale(1.08); animation-delay: .25s; }
+    .flower:nth-child(3) { left: 61%; top: 27%; transform: rotate(16deg) scale(.9); animation-delay: .4s; }
+    .flower:nth-child(4) { left: 32%; top: 43%; transform: rotate(10deg) scale(.78); animation-delay: .55s; }
+    .flower:nth-child(5) { left: 53%; top: 48%; transform: rotate(-12deg) scale(.8); animation-delay: .7s; }
+    @keyframes bloom { from { opacity: 0; scale: .2; } to { opacity: 1; } }
+    .petal {
+      position: absolute;
+      width: 29px; height: 39px;
+      left: 24px; top: 0;
+      border-radius: 55% 55% 45% 45%;
+      background: linear-gradient(135deg, #a83a50, #70001e 75%);
+      transform-origin: 50% 38px;
+      box-shadow: inset -3px -2px 4px rgba(35,0,10,.2);
+    }
+    .petal:nth-child(1) { transform: rotate(0deg); }
+    .petal:nth-child(2) { transform: rotate(45deg); }
+    .petal:nth-child(3) { transform: rotate(90deg); }
+    .petal:nth-child(4) { transform: rotate(135deg); }
+    .petal:nth-child(5) { transform: rotate(180deg); }
+    .petal:nth-child(6) { transform: rotate(225deg); }
+    .petal:nth-child(7) { transform: rotate(270deg); }
+    .petal:nth-child(8) { transform: rotate(315deg); }
+    .flower-center {
+      position: absolute;
+      width: 21px; height: 21px;
+      left: 28px; top: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e7c58e, #a97838);
+      border: 2px solid #f0d6a9;
+      z-index: 2;
+    }
+    .stems {
+      position: absolute;
+      width: 150px; height: 105px;
+      left: 50%; bottom: 0;
+      transform: translateX(-50%);
+      border-bottom: 5px solid #62734f;
+      border-radius: 0 0 50% 50%;
+    }
+    .stems::before, .stems::after {
+      content: "";
+      position: absolute;
+      width: 5px; height: 120px;
+      background: #62734f;
+      bottom: -2px; left: 50%;
+      transform: rotate(-12deg);
+      transform-origin: bottom;
+      border-radius: 5px;
+    }
+    .stems::after { transform: rotate(13deg); }
+    .leaf {
+      position: absolute;
+      width: 38px; height: 17px;
+      background: #71815a;
+      border-radius: 100% 0 100% 0;
+      bottom: 38px; left: 32%;
+      transform: rotate(25deg);
+    }
+    .leaf.right { left: 58%; transform: scaleX(-1) rotate(25deg); }
+    .letter {
+      background: rgba(255,249,239,.72);
+      border: 1px solid rgba(177,138,82,.55);
+      padding: clamp(22px, 5vw, 42px);
+      max-width: 570px;
+      margin: 25px auto;
+      box-shadow: 0 5px 18px rgba(72,48,34,.07);
+      position: relative;
+    }
+    .letter::before {
+      content: "✿";
+      position: absolute;
+      right: 17px; top: 12px;
+      color: rgba(128,0,32,.25);
+      font-size: 1.5rem;
+    }
+    .letter p {
+      font-family: "IM Fell English", Georgia, serif;
+      font-size: 1.14rem;
+      line-height: 1.85;
+      margin-bottom: 17px;
+    }
+    .letter .signoff {
+      text-align: right;
+      color: var(--burgundy);
+      font-family: "Great Vibes", cursive;
+      font-size: 2.2rem;
+      margin: 25px 0 0;
+    }
+    .question {
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      color: var(--burgundy);
+      text-align: center;
+      line-height: 1.2;
+      margin: 25px auto;
+      max-width: 520px;
+    }
+    .response-options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 25px 0 12px; }
+    .response-options .button { min-width: 0; }
+    .response-message {
+      display: none;
+      text-align: center;
+      max-width: 490px;
+      margin: 22px auto 0;
+      padding: 18px;
+      border-top: 1px solid var(--gold);
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1.55;
+    }
+    .response-message.show { display: block; animation: appear .5s ease both; }
+    .footer {
+      text-align: center;
+      color: #88776a;
+      font-size: .85rem;
+      margin: 24px 0 0;
+      letter-spacing: .06em;
+    }
+    .petal-fall {
+      position: fixed;
+      top: -30px;
+      z-index: 10;
+      pointer-events: none;
+      color: #8d1734;
+      opacity: .75;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(480deg); opacity: 0; }
+    }
+    @media (max-width: 480px) {
+      .page { width: min(100% - 24px, 760px); padding-top: 20px; }
+      .frame { min-height: 620px; padding: 32px 20px; }
+      .envelope { height: 180px; }
+      .bouquet { transform: scale(.9); margin: 0 auto 10px; }
+      .response-options { flex-direction: column; align-items: stretch; }
+      .response-options .button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <p class="topline">A small note, written with care</p>
+    <div class="frame">
+      <div class="ornament">✦ &nbsp; ❧ &nbsp; ✦</div>
+
+      <section class="screen active" id="intro" aria-labelledby="intro-title">
+        <p class="script">For someone lovely</p>
+        <h1 id="intro-title">A Letter<br>for You</h1>
+        <div class="divider"></div>
+        <p class="subtitle">There is something I've been meaning to tell you.<br>So, I thought I'd put it into a little letter.</p>
+        <div class="envelope-wrap" aria-hidden="true">
+          <div class="envelope"><div class="seal">✿</div></div>
+        </div>
+        <div class="center"><button class="button" onclick="goTo('welcome')">Open the letter</button></div>
+        <p class="small-note">Take your time. There's no rush.</p>
+      </section>
+
+      <section class="screen" id="welcome" aria-labelledby="welcome-title">
+        <p class="script">Hello, you</p>
+        <h2 id="welcome-title">A little something<br>just for you.</h2>
+        <div class="divider"></div>
+        <p class="subtitle">I wanted to make this more than just a message on a screen. Every little detail is here for a reason, and I hope it makes you smile.</p>
+        <p class="center" style="font-size:2rem;color:var(--burgundy)">❦</p>
+        <div class="center"><button class="button" onclick="goTo('flowers')">There's more…</button></div>
+      </section>
+
+      <section class="screen" id="flowers" aria-labelledby="flowers-title">
+        <p class="script">A bouquet, for you</p>
+        <h2 id="flowers-title">If I could, I'd<br>give you these.</h2>
+        <div class="bouquet" role="img" aria-label="A small bouquet of burgundy roses">
+          <div class="stems"><i class="leaf"></i><i class="leaf right"></i></div>
+          <div class="flower"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="flower-center"></i></div>
+          <div class="flower"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="flower-center"></i></div>
+          <div class="flower"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="flower-center"></i></div>
+          <div class="flower"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="flower-center"></i></div>
+          <div class="flower"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="flower-center"></i></div>
+        </div>
+        <p class="subtitle">They're only digital flowers, I know. But I chose them with you in mind.</p>
+        <div class="center"><button class="button" onclick="goTo('confession')">Read my letter</button></div>
+      </section>
+
+      <section class="screen" id="confession" aria-labelledby="confession-title">
+        <p class="script">A few honest words</p>
+        <h2 id="confession-title">Dear you,</h2>
+        <article class="letter">
+          <!-- PERSONALIZE THIS LETTER: Replace the sample paragraphs with your own words. -->
+          <p>I've been wanting to tell you something for a while, and I figured that being honest is better than keeping it to myself.</p>
+          <p>I like you. I like the person you are, and there's something about you that makes an ordinary day feel a little brighter. I don't expect you to have the perfect words to say in return. I simply wanted you to know how I feel.</p>
+          <p>I'm not telling you this to put you on the spot or make you feel that you owe me anything. Whatever your feelings may be, I'll respect them. I just didn't want to let this go unsaid.</p>
+          <p class="signoff">With sincerity,</p>
+          <p style="text-align:right;margin-top:-10px">— Someone who thinks you're special</p>
+        </article>
+        <div class="center"><button class="button" onclick="goTo('question')">One last thing…</button></div>
+      </section>
+
+      <section class="screen" id="question" aria-labelledby="question-title">
+        <p class="script">And so,</p>
+        <h2 id="question-title">I wanted to ask…</h2>
+        <div class="divider"></div>
+        <p class="question">Would you be open to getting to know each other a little more?</p>
+        <p class="subtitle">No pressure at all. Whatever your answer is, thank you for taking the time to read this.</p>
+        <div class="response-options">
+          <button class="button" onclick="showResponse('yes')">I'd like that</button>
+          <button class="button secondary" onclick="showResponse('time')">I'd like some time</button>
+          <button class="button secondary" onclick="showResponse('friend')">As friends, please</button>
+        </div>
+        <div class="response-message" id="response" aria-live="polite"></div>
+        <p class="small-note">Your answer stays on this page; nothing is sent or saved.</p>
+      </section>
+    </div>
+    <p class="footer">Made with care, and a little courage. &nbsp;❦</p>
+  </main>
+
+  <script>
+    const screens = ["intro", "welcome", "flowers", "confession", "question"];
+
+    function goTo(id) {
+      screens.forEach(screenId => {
+        document.getElementById(screenId).classList.toggle("active", screenId === id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (id === "flowers") makePetals();
+    }
+
+    function showResponse(answer) {
+      const response = document.getElementById("response");
+      const messages = {
+        yes: "That makes me happy to hear. I'd love to take things one step at a time and see where they go. Thank you for being open to it.",
+        time: "Of course. Take all the time you need. There's no deadline for an answer, and I appreciate you being honest with me.",
+        friend: "Thank you for being honest with me. I respect how you feel, and I hope we can keep things comfortable between us."
+      };
+      response.textContent = messages[answer];
+      response.classList.add("show");
+      response.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function makePetals() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      for (let i = 0; i < 13; i++) {
+        const petal = document.createElement("span");
+        petal.className = "petal-fall";
+        petal.textContent = Math.random() > .5 ? "✿" : "❀";
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.animationDuration = (5 + Math.random() * 5) + "s";
+        petal.style.animationDelay = (Math.random() * 2) + "s";
+        petal.style.fontSize = (12 + Math.random() * 15) + "px";
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 12000);
+      }
+    }
+  </script>
+</body>
+</html>
