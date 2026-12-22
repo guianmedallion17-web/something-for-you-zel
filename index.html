@@ -1082,6 +1082,9 @@ clearcoatRoughness: 0.42,
 
   // REALISTIC CURVED ROSE PETAL GEOMETRY
 
+  
+  // FRONT-FACING, LAYERED ROSE PETAL GEOMETRY
+
   function createPetal({
     angle,
     length,
@@ -1102,21 +1105,22 @@ clearcoatRoughness: 0.42,
     const indices = [];
 
     const rows = 30;
-    const columns = 22;
+    const columns = 24;
 
-    const radialX = Math.sin(angle);
-    const radialZ = Math.cos(angle);
+    // The rose faces forward (+Z).
+    // Petals spread across the X/Y plane.
+    const radialX = Math.cos(angle);
+    const radialY = Math.sin(angle);
 
-    const tangentX = Math.cos(angle);
-    const tangentZ = -Math.sin(angle);
+    const tangentX = -Math.sin(angle);
+    const tangentY = Math.cos(angle);
 
     const dark = new THREE.Color(color);
-    const highlight = new THREE.Color(0x4b071b);
+    const highlight = new THREE.Color(0x650d28);
 
     for (let i = 0; i <= rows; i++) {
       const v = i / rows;
 
-      // Broad, rounded petal body with a softer tip.
       const widthShape =
         Math.pow(Math.sin(Math.PI * v), 0.58) *
         (0.42 + 0.58 * v);
@@ -1126,7 +1130,6 @@ clearcoatRoughness: 0.42,
 
         const halfWidth = width * widthShape;
 
-        // The petal bends sideways as it rises.
         const spiralBend =
           curl * v * v * (1 - Math.abs(u) * 0.22);
 
@@ -1136,7 +1139,7 @@ clearcoatRoughness: 0.42,
         const radialDistance =
           baseRadius + v * length;
 
-        // Raised edges create the natural cup of a rose petal.
+        // Raised center and curled edges create a cupped petal.
         const cupping =
           (1 - u * u) *
           cup *
@@ -1156,20 +1159,20 @@ clearcoatRoughness: 0.42,
           radialX * radialDistance +
           tangentX * sideways;
 
-        const z =
-          radialZ * radialDistance +
-          tangentZ * sideways;
-
         const y =
           baseY +
-          rise * v +
-          cupping +
+          radialY * radialDistance +
+          tangentY * sideways;
+
+        const z =
+          0.055 +
+          rise * v * 0.75 +
+          cupping -
           curledEdge +
           foldedTip;
 
         positions.push(x, y, z);
 
-        // Keep the flower dark burgundy, with restrained highlights.
         const centerShade =
           (1 - Math.abs(u)) * 0.16;
 
@@ -1229,6 +1232,8 @@ clearcoatRoughness: 0.42,
 
     return mesh;
   }
+
+      
 
   // OVERLAPPING PETAL LAYERS
 
@@ -1360,7 +1365,7 @@ clearcoatRoughness: 0.42,
     })
   );
 
-  centerBud.position.set(0, 2.43, 0);
+  centerBud.position.set(0, 2.43, 0.20);
   centerBud.scale.set(1, 1.15, 0.9);
   flower.add(centerBud);
 
@@ -1399,19 +1404,19 @@ clearcoatRoughness: 0.42,
 
     leaf.material = leafMaterial;
 
-    // Central vein
+    // Central vein following the leaf's front-facing direction.
     const start = new THREE.Vector3(
       0,
-      height + 0.02,
-      0
+      height,
+      0.13
     );
 
     const end = new THREE.Vector3(
-      Math.sin(angle) * length,
-      height + 0.2,
-      Math.cos(angle) * length
+      Math.cos(angle) * length,
+      height + Math.sin(angle) * length,
+      0.13
     );
-
+    
     const veinCurve = new THREE.LineCurve3(start, end);
 
     const vein = new THREE.Mesh(
@@ -1586,95 +1591,108 @@ clearcoatRoughness: 0.42,
   const wrapping = new THREE.Group();
   bouquet.add(wrapping);
 
+  
+  // ==========================================
+  // OPEN V-SHAPED BURGUNDY AND IVORY WRAPPING
+  // ==========================================
+
   const ivoryPaper = new THREE.MeshStandardMaterial({
-    color: 0xd8c4a2,
-    roughness: 0.94,
+    color: 0xe1d1b8,
+    roughness: 0.92,
     side: THREE.DoubleSide
   });
 
   const burgundyPaper = new THREE.MeshStandardMaterial({
-    color: 0x4a1025,
-    roughness: 0.88,
+    color: 0x501126,
+    roughness: 0.86,
     side: THREE.DoubleSide
   });
 
-  // Wide opening rises around the lower flower heads.
-  // The narrow end gathers around the stems.
-  const outerWrap = new THREE.Mesh(
-    new THREE.ConeGeometry(
-      1.78,
-      5.20,
-      96,
-      1,
-      true
-    ),
-    ivoryPaper
-  );
+  // Create curved paper panels from custom shapes.
+  function createPaperPanel(drawShape, material, depth) {
+    const shape = new THREE.Shape();
 
-  outerWrap.position.set(0, -0.15, 0);
-  outerWrap.rotation.x = Math.PI;
-  wrapping.add(outerWrap);
+    drawShape(shape);
 
-  // Burgundy inner paper, slightly smaller than the outer layer.
-  const innerWrap = new THREE.Mesh(
-    new THREE.ConeGeometry(
-      1.66,
-      5.05,
-      96,
-      1,
-      true
-    ),
-    burgundyPaper
-  );
+    const geometry = new THREE.ShapeGeometry(shape, 32);
 
-  innerWrap.position.set(0, -0.12, -0.025);
-  innerWrap.rotation.x = Math.PI;
-  wrapping.add(innerWrap);
+    const panel = new THREE.Mesh(
+      geometry,
+      material
+    );
+
+    panel.position.z = depth;
+    wrapping.add(panel);
+
+    return panel;
+  }
+
+  // OUTER IVORY LEFT PANEL
+  createPaperPanel(shape => {
+    shape.moveTo(-1.92, 0.72);
+    shape.quadraticCurveTo(-1.30, 1.02, -0.16, 0.20);
+    shape.quadraticCurveTo(-0.34, -1.15, -0.04, -2.70);
+    shape.quadraticCurveTo(-0.72, -2.45, -1.22, -1.55);
+    shape.quadraticCurveTo(-1.78, -0.55, -1.92, 0.72);
+    shape.closePath();
+  }, ivoryPaper, 0.34);
+
+  // OUTER IVORY RIGHT PANEL
+  createPaperPanel(shape => {
+    shape.moveTo(1.92, 0.72);
+    shape.quadraticCurveTo(1.30, 1.02, 0.16, 0.20);
+    shape.quadraticCurveTo(0.34, -1.15, 0.04, -2.70);
+    shape.quadraticCurveTo(0.72, -2.45, 1.22, -1.55);
+    shape.quadraticCurveTo(1.78, -0.55, 1.92, 0.72);
+    shape.closePath();
+  }, ivoryPaper, 0.35);
+
+  // INNER BURGUNDY LEFT PANEL
+  createPaperPanel(shape => {
+    shape.moveTo(-1.67, 0.60);
+    shape.quadraticCurveTo(-1.13, 0.83, -0.19, 0.10);
+    shape.quadraticCurveTo(-0.31, -1.18, -0.025, -2.48);
+    shape.quadraticCurveTo(-0.68, -2.25, -1.10, -1.42);
+    shape.quadraticCurveTo(-1.55, -0.48, -1.67, 0.60);
+    shape.closePath();
+  }, burgundyPaper, 0.40);
+
+  // INNER BURGUNDY RIGHT PANEL
+  createPaperPanel(shape => {
+    shape.moveTo(1.67, 0.60);
+    shape.quadraticCurveTo(1.13, 0.83, 0.19, 0.10);
+    shape.quadraticCurveTo(0.31, -1.18, 0.025, -2.48);
+    shape.quadraticCurveTo(0.68, -2.25, 1.10, -1.42);
+    shape.quadraticCurveTo(1.55, -0.48, 1.67, 0.60);
+    shape.closePath();
+  }, burgundyPaper, 0.41);
 
 
   // ==========================================
-  // FOLDED PAPER DETAILS
+  // NATURAL PAPER FOLDS
   // ==========================================
 
   const foldMaterial = new THREE.MeshStandardMaterial({
-    color: 0xb69b79,
-    roughness: 1
+    color: 0xbba487,
+    roughness: 0.95
   });
 
-  for (let i = 0; i < 11; i++) {
-    const angle = (i / 11) * Math.PI * 2;
-
-    const foldCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(
-        Math.sin(angle) * 1.67,
-        2.32,
-        Math.cos(angle) * 1.67
-      ),
-
-      new THREE.Vector3(
-        Math.sin(angle) * 1.18,
-        0.85,
-        Math.cos(angle) * 1.18
-      ),
-
-      new THREE.Vector3(
-        Math.sin(angle) * 0.68,
-        -0.75,
-        Math.cos(angle) * 0.68
-      ),
-
-      new THREE.Vector3(
-        Math.sin(angle) * 0.10,
-        -2.68,
-        Math.cos(angle) * 0.10
+  function addPaperFold(points, radius = 0.012) {
+    const curve = new THREE.CatmullRomCurve3(
+      points.map(point =>
+        new THREE.Vector3(
+          point[0],
+          point[1],
+          point[2]
+        )
       )
-    ]);
+    );
 
     const fold = new THREE.Mesh(
       new THREE.TubeGeometry(
-        foldCurve,
-        40,
-        0.014,
+        curve,
+        36,
+        radius,
         6,
         false
       ),
@@ -1683,6 +1701,36 @@ clearcoatRoughness: 0.42,
 
     wrapping.add(fold);
   }
+
+  // Outer folds follow the V-shaped paper.
+  addPaperFold([
+    [-1.75, 0.50, 0.43],
+    [-1.48, -0.65, 0.44],
+    [-0.92, -1.65, 0.44],
+    [-0.05, -2.62, 0.44]
+  ]);
+
+  addPaperFold([
+    [1.75, 0.50, 0.43],
+    [1.48, -0.65, 0.44],
+    [0.92, -1.65, 0.44],
+    [0.05, -2.62, 0.44]
+  ]);
+
+  // Subtle inner folds.
+  addPaperFold([
+    [-0.90, 0.12, 0.45],
+    [-0.75, -0.80, 0.46],
+    [-0.40, -1.75, 0.46],
+    [0, -2.53, 0.46]
+  ], 0.009);
+
+  addPaperFold([
+    [0.90, 0.12, 0.45],
+    [0.75, -0.80, 0.46],
+    [0.40, -1.75, 0.46],
+    [0, -2.53, 0.46]
+  ], 0.009);
 
 
   // ==========================================
