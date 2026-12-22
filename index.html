@@ -1580,7 +1580,7 @@ clearcoatRoughness: 0.42,
 
 
   // ==========================================
-  // TALL IVORY BOUQUET WRAPPING
+  // FULL BURGUNDY AND IVORY BOUQUET WRAPPING
   // ==========================================
 
   const wrapping = new THREE.Group();
@@ -1598,42 +1598,42 @@ clearcoatRoughness: 0.42,
     side: THREE.DoubleSide
   });
 
-  // Outer paper: wide opening beneath the rose heads,
-  // tapering down around the gathered stems.
+  // Wide opening rises around the lower flower heads.
+  // The narrow end gathers around the stems.
   const outerWrap = new THREE.Mesh(
     new THREE.ConeGeometry(
-      1.48,
-      4.45,
-      64,
+      1.78,
+      5.20,
+      96,
       1,
       true
     ),
     ivoryPaper
   );
 
-  outerWrap.position.set(0, -0.375, 0);
+  outerWrap.position.set(0, -0.15, 0);
   outerWrap.rotation.x = Math.PI;
   wrapping.add(outerWrap);
 
-  // Burgundy inner layer.
+  // Burgundy inner paper, slightly smaller than the outer layer.
   const innerWrap = new THREE.Mesh(
     new THREE.ConeGeometry(
-      1.38,
-      4.32,
-      64,
+      1.66,
+      5.05,
+      96,
       1,
       true
     ),
     burgundyPaper
   );
 
-  innerWrap.position.set(0, -0.36, -0.025);
+  innerWrap.position.set(0, -0.12, -0.025);
   innerWrap.rotation.x = Math.PI;
   wrapping.add(innerWrap);
 
 
   // ==========================================
-  // NATURAL PAPER FOLDS
+  // FOLDED PAPER DETAILS
   // ==========================================
 
   const foldMaterial = new THREE.MeshStandardMaterial({
@@ -1641,35 +1641,41 @@ clearcoatRoughness: 0.42,
     roughness: 1
   });
 
-  for (let i = 0; i < 9; i++) {
-    const angle = (i / 9) * Math.PI * 2;
+  for (let i = 0; i < 11; i++) {
+    const angle = (i / 11) * Math.PI * 2;
 
     const foldCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(
-        Math.sin(angle) * 1.34,
-        1.55,
-        Math.cos(angle) * 1.34
+        Math.sin(angle) * 1.67,
+        2.32,
+        Math.cos(angle) * 1.67
       ),
 
       new THREE.Vector3(
-        Math.sin(angle) * 0.70,
-        -0.35,
-        Math.cos(angle) * 0.70
+        Math.sin(angle) * 1.18,
+        0.85,
+        Math.cos(angle) * 1.18
       ),
 
       new THREE.Vector3(
-        Math.sin(angle) * 0.09,
-        -2.35,
-        Math.cos(angle) * 0.09
+        Math.sin(angle) * 0.68,
+        -0.75,
+        Math.cos(angle) * 0.68
+      ),
+
+      new THREE.Vector3(
+        Math.sin(angle) * 0.10,
+        -2.68,
+        Math.cos(angle) * 0.10
       )
     ]);
 
     const fold = new THREE.Mesh(
       new THREE.TubeGeometry(
         foldCurve,
-        32,
-        0.012,
-        5,
+        40,
+        0.014,
+        6,
         false
       ),
       foldMaterial
@@ -1689,10 +1695,9 @@ clearcoatRoughness: 0.42,
     metalness: 0.08
   });
 
-  // Ribbon around the gathered lower wrapping.
   const ribbonBand = new THREE.Mesh(
     new THREE.TorusGeometry(
-      0.27,
+      0.30,
       0.045,
       12,
       64
@@ -1701,7 +1706,7 @@ clearcoatRoughness: 0.42,
   );
 
   ribbonBand.rotation.x = Math.PI / 2;
-  ribbonBand.position.set(0, -1.95, 0);
+  ribbonBand.position.set(0, -2.02, 0);
   wrapping.add(ribbonBand);
 
 
@@ -1710,14 +1715,14 @@ clearcoatRoughness: 0.42,
     new THREE.TorusGeometry(
       0.20,
       0.038,
-      10,
-      40,
+      12,
+      48,
       Math.PI * 1.65
     ),
     ribbonMaterial
   );
 
-  leftLoop.position.set(-0.20, -1.88, 0.20);
+  leftLoop.position.set(-0.20, -1.95, 0.22);
   leftLoop.rotation.z = -0.65;
   wrapping.add(leftLoop);
 
@@ -1727,36 +1732,57 @@ clearcoatRoughness: 0.42,
     new THREE.TorusGeometry(
       0.20,
       0.038,
-      10,
-      40,
+      12,
+      48,
       Math.PI * 1.65
     ),
     ribbonMaterial
   );
 
-  rightLoop.position.set(0.20, -1.88, 0.20);
+  rightLoop.position.set(0.20, -1.95, 0.22);
   rightLoop.rotation.z = 0.65;
   wrapping.add(rightLoop);
 
 
-  // Ribbon knot.
+  // Center knot.
   const ribbonKnot = new THREE.Mesh(
-    new THREE.SphereGeometry(0.085, 20, 20),
+    new THREE.SphereGeometry(0.085, 24, 24),
     ribbonMaterial
   );
 
-  ribbonKnot.position.set(0, -1.90, 0.29);
+  ribbonKnot.position.set(0, -1.97, 0.31);
   ribbonKnot.scale.set(1.2, 0.8, 0.65);
   wrapping.add(ribbonKnot);
 
 
-  // Two ribbon tails.
+  // Hanging ribbon tails.
   for (let side of [-1, 1]) {
     const tail = new THREE.Mesh(
       new THREE.BoxGeometry(0.11, 0.40, 0.035),
       ribbonMaterial
     );
 
+    tail.position.set(
+      side * 0.12,
+      -2.22,
+      0.25
+    );
+
+    tail.rotation.z = side * -0.20;
+    wrapping.add(tail);
+  }
+
+
+
+  // ==========================================
+  // NATURAL PAPER FOLDS
+  // ==========================================
+
+  const foldMaterial = new THREE.MeshStandardMaterial({
+    color: 0xb69b79,
+
+
+  
     tail.position.set(
       side * 0.12,
       -2.15,
