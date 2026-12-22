@@ -1597,7 +1597,7 @@ clearcoatRoughness: 0.42,
     side: THREE.DoubleSide
   });
 
-  // Main ivory wrapping cone.
+    // Main ivory wrapping cone.
   const outerWrap = new THREE.Mesh(
     new THREE.ConeGeometry(
       1.28,
@@ -1610,9 +1610,10 @@ clearcoatRoughness: 0.42,
   );
 
   outerWrap.position.set(0, -2.10, 0);
+  outerWrap.rotation.x = Math.PI;
   wrapping.add(outerWrap);
 
-  // Burgundy inner wrapping.
+    // Burgundy inner wrapping.
   const innerWrap = new THREE.Mesh(
     new THREE.ConeGeometry(
       1.19,
@@ -1625,6 +1626,7 @@ clearcoatRoughness: 0.42,
   );
 
   innerWrap.position.set(0, -2.07, -0.025);
+  innerWrap.rotation.x = Math.PI;
   wrapping.add(innerWrap);
 
 
