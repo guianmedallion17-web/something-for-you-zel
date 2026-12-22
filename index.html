@@ -337,112 +337,115 @@ h2 {
 
 /* ROSE ARTWORK */
 
+/* PHOTOREALISTIC BURGUNDY ROSE */
+
 .rose-stage {
   position: relative;
-  width: min(100%, 430px);
-  height: 440px;
-  margin: 15px auto 25px;
+  width: min(100%, 460px);
+  min-height: 460px;
+  margin: 20px auto 25px;
+  padding: 12px;
   display: grid;
   place-items: center;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at center,
+      #42121f 0%,
+      #210b12 62%,
+      #10070b 100%);
+  border: 1px solid rgba(196,161,107,.45);
+  box-shadow:
+    0 18px 45px rgba(0,0,0,.4),
+    inset 0 0 35px rgba(128,0,32,.2);
+}
+
+.rose-stage::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(196,161,107,.25);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .rose-glow {
   position: absolute;
-  width: 260px;
-  height: 260px;
-  background: rgba(128,0,32,.23);
+  width: 75%;
+  height: 75%;
+  background: rgba(128,0,32,.2);
   filter: blur(65px);
   border-radius: 50%;
   animation: glow 4s ease-in-out infinite alternate;
 }
 
 @keyframes glow {
-  from { opacity: .45; transform: scale(.85); }
-  to { opacity: .9; transform: scale(1.15); }
+  from { opacity: .4; transform: scale(.85); }
+  to { opacity: .8; transform: scale(1.1); }
 }
 
-.rose-svg {
+.rose-interaction {
   position: relative;
+  z-index: 1;
   width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 15px 22px rgba(0,0,0,.55));
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.rose-stem {
-  stroke: url(#stemGradient);
-  stroke-width: 8;
-  stroke-linecap: round;
-  fill: none;
+.rose-interaction.dragging {
+  cursor: grabbing;
 }
 
-.rose-leaf {
-  fill: url(#leafGradient);
-  stroke: #263b29;
-  stroke-width: 1.5;
-}
-
-.leaf-vein {
-  stroke: #9b9b62;
-  stroke-width: 1.4;
-  fill: none;
-  opacity: .7;
-}
-
-.rose-petal {
-  stroke: rgba(255,155,170,.18);
-  stroke-width: 1.5;
-  transform-box: fill-box;
+.rose-photo {
+  display: block;
+  width: 100%;
+  max-height: 540px;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(5px);
+  transform:
+    perspective(1000px)
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    scale(.72);
   transform-origin: center;
+  transition:
+    opacity 1.4s ease,
+    filter 1.4s ease,
+    transform 1.5s cubic-bezier(.2,.8,.2,1);
 }
 
-.rose-outer {
-  fill: url(#outerPetal);
+.rose-stage.bloomed .rose-photo {
+  opacity: 1;
+  filter: blur(0);
+  transform:
+    perspective(1000px)
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    scale(1);
+  animation: roseSway 5s ease-in-out 1.5s infinite alternate;
 }
 
-.rose-middle {
-  fill: url(#middlePetal);
-}
-
-.rose-inner {
-  fill: url(#innerPetal);
-}
-
-.rose-center {
-  fill: url(#centerPetal);
-}
-
-.rose-bloom {
-  transform-origin: 210px 190px;
-  animation: roseBloom 2.2s cubic-bezier(.2,.8,.2,1) both,
-             roseSway 5s ease-in-out 2.2s infinite alternate;
-}
-
-@keyframes roseBloom {
-  from {
-    opacity: 0;
-    transform: scale(.15) rotate(-18deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0);
-  }
+.rose-interaction.dragging .rose-photo {
+  animation: none;
+  transition: none;
 }
 
 @keyframes roseSway {
-  from { transform: rotate(-1.5deg); }
-  to { transform: rotate(1.5deg); }
+  from { translate: 0 0; }
+  to { translate: 0 -5px; }
 }
 
-.rose-leaf-group {
-  transform-origin: center;
-  animation: leafSway 5s ease-in-out infinite alternate;
-}
-
-@keyframes leafSway {
-  from { transform: rotate(-2deg); }
-  to { transform: rotate(2deg); }
+.rose-hint {
+  color: #c49a83;
+  text-align: center;
+  letter-spacing: .2em;
+  font-size: .72rem;
+  margin: 10px 0 18px;
 }
 
 .rose-caption {
@@ -450,8 +453,29 @@ h2 {
   font-family: "Great Vibes", cursive;
   font-size: 2rem;
   text-align: center;
-  margin: -10px 0 25px;
+  margin: 5px 0 25px;
 }
+
+@media (max-width: 520px) {
+  .rose-stage {
+    min-height: 390px;
+  }
+
+  .rose-photo {
+    max-height: 430px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rose-photo {
+    animation: none !important;
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+}
+
 
 /* LETTER */
 
@@ -711,187 +735,23 @@ h2 {
         <span>HTML</span> + <span>CSS</span> + A LITTLE HEART
       </p>
 
-      <div class="rose-stage">
+      <div class="rose-stage" id="roseStage">
 
-        <div class="rose-glow"></div>
+  <div class="rose-glow"></div>
 
-        <svg class="rose-svg"
-             viewBox="0 0 420 520"
-             xmlns="http://www.w3.org/2000/svg"
-             role="img"
-             aria-label="An animated burgundy rose made with code">
+  <div class="rose-interaction" id="roseInteraction">
+    <img
+      src="burgundy-rose-visual.png"
+      class="rose-photo"
+      id="rosePhoto"
+      alt="A realistic deep burgundy rose"
+      draggable="false"
+    >
+  </div>
 
-          <defs>
+</div>
 
-            <linearGradient id="stemGradient" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#17331f"/>
-              <stop offset=".5" stop-color="#557344"/>
-              <stop offset="1" stop-color="#1c3825"/>
-            </linearGradient>
-
-            <linearGradient id="leafGradient" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#78905b"/>
-              <stop offset=".5" stop-color="#344e34"/>
-              <stop offset="1" stop-color="#15291d"/>
-            </linearGradient>
-
-            <radialGradient id="outerPetal" cx="35%" cy="25%" r="85%">
-              <stop offset="0" stop-color="#d65c79"/>
-              <stop offset=".35" stop-color="#a51d46"/>
-              <stop offset=".75" stop-color="#650d2b"/>
-              <stop offset="1" stop-color="#320817"/>
-            </radialGradient>
-
-            <radialGradient id="middlePetal" cx="35%" cy="20%" r="85%">
-              <stop offset="0" stop-color="#ef8297"/>
-              <stop offset=".3" stop-color="#bb3158"/>
-              <stop offset=".72" stop-color="#790d30"/>
-              <stop offset="1" stop-color="#43091c"/>
-            </radialGradient>
-
-            <radialGradient id="innerPetal" cx="40%" cy="20%" r="80%">
-              <stop offset="0" stop-color="#f2a0ad"/>
-              <stop offset=".3" stop-color="#c94769"/>
-              <stop offset=".75" stop-color="#850d32"/>
-              <stop offset="1" stop-color="#4c071e"/>
-            </radialGradient>
-
-            <radialGradient id="centerPetal" cx="35%" cy="20%" r="80%">
-              <stop offset="0" stop-color="#e98ba1"/>
-              <stop offset=".4" stop-color="#a81e48"/>
-              <stop offset="1" stop-color="#4c071e"/>
-            </radialGradient>
-
-          </defs>
-
-          <!-- STEM -->
-
-          <path class="rose-stem"
-                d="M210 230 C205 315 225 405 205 495"/>
-
-          <!-- LEAVES -->
-
-          <g class="rose-leaf-group">
-
-            <path class="rose-leaf"
-                  d="M210 350 C145 290 83 306 91 359
-                     C126 391 178 374 210 350Z"/>
-
-            <path class="leaf-vein"
-                  d="M103 340 Q157 349 210 350"/>
-
-            <path class="rose-leaf"
-                  d="M212 408 C260 341 328 337 333 376
-                     C315 420 258 425 212 408Z"/>
-
-            <path class="leaf-vein"
-                  d="M218 407 Q276 381 326 374"/>
-
-            <path class="rose-leaf"
-                  d="M205 285 C163 245 133 248 143 280
-                     C162 302 185 299 205 285Z"/>
-
-            <path class="leaf-vein"
-                  d="M147 273 Q178 280 205 285"/>
-
-          </g>
-
-          <!-- ROSE BLOOM -->
-
-          <g class="rose-bloom">
-
-            <!-- OUTER PETALS -->
-
-            <path class="rose-petal rose-outer"
-                  d="M210 190
-                     C151 166 103 116 124 72
-                     C142 31 201 52 210 102
-                     C224 48 282 30 307 73
-                     C333 121 269 172 210 190Z"/>
-
-            <path class="rose-petal rose-outer"
-                  d="M210 185
-                     C148 160 88 170 85 221
-                     C81 268 143 283 199 236
-                     C164 281 183 332 225 333
-                     C273 331 280 269 231 219Z"/>
-
-            <path class="rose-petal rose-outer"
-                  d="M218 185
-                     C276 152 338 173 340 219
-                     C344 268 287 289 230 237
-                     C267 281 251 329 212 333
-                     C171 329 163 273 210 220Z"/>
-
-            <!-- SIDE PETALS -->
-
-            <path class="rose-petal rose-middle"
-                  d="M204 181
-                     C146 143 139 91 173 78
-                     C209 64 231 116 210 174Z"/>
-
-            <path class="rose-petal rose-middle"
-                  d="M213 181
-                     C254 121 303 116 313 149
-                     C323 183 265 209 218 208Z"/>
-
-            <path class="rose-petal rose-middle"
-                  d="M188 199
-                     C140 175 110 202 129 235
-                     C150 269 190 239 204 213Z"/>
-
-            <path class="rose-petal rose-middle"
-                  d="M232 198
-                     C282 176 309 207 286 239
-                     C265 270 227 237 214 213Z"/>
-
-            <!-- INNER PETALS -->
-
-            <path class="rose-petal rose-inner"
-                  d="M210 180
-                     C176 143 190 109 214 113
-                     C246 117 244 157 220 187Z"/>
-
-            <path class="rose-petal rose-inner"
-                  d="M210 188
-                     C244 147 278 162 268 191
-                     C259 219 230 223 211 205Z"/>
-
-            <path class="rose-petal rose-inner"
-                  d="M207 192
-                     C181 157 151 177 163 204
-                     C174 229 203 221 214 207Z"/>
-
-            <!-- CENTER SPIRAL -->
-
-            <path class="rose-petal rose-center"
-                  d="M210 177
-                     C231 154 251 175 237 194
-                     C225 211 201 207 201 190
-                     C201 177 216 171 224 181
-                     C231 190 219 198 212 191
-                     C209 187 214 182 218 186"/>
-
-            <path d="M203 181 Q216 167 229 180"
-                  fill="none"
-                  stroke="#f4a0af"
-                  stroke-width="2"
-                  opacity=".6"/>
-
-          </g>
-
-          <!-- SMALL HIGHLIGHTS -->
-
-          <g fill="#f5b1bd" opacity=".5">
-            <circle cx="153" cy="112" r="2"/>
-            <circle cx="270" cy="105" r="2"/>
-            <circle cx="125" cy="220" r="2"/>
-            <circle cx="292" cy="226" r="2"/>
-          </g>
-
-        </svg>
-
-      </div>
+<p class="rose-hint">DRAG TO GENTLY ROTATE</p>
 
       <p class="rose-caption">A burgundy rose, just for you.</p>
 
@@ -1053,6 +913,62 @@ const screens = [
   "confession",
   "question"
 ];
+  const roseStage = document.getElementById("roseStage");
+const roseInteraction = document.getElementById("roseInteraction");
+const rosePhoto = document.getElementById("rosePhoto");
+
+let roseDragging = false;
+let roseStartX = 0;
+let roseStartY = 0;
+let roseRotationY = 0;
+let roseRotationX = 0;
+
+function bloomRose() {
+  roseStage.classList.remove("bloomed");
+
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      roseStage.classList.add("bloomed");
+    }, 100);
+  });
+}
+
+roseInteraction.addEventListener("pointerdown", (event) => {
+  roseDragging = true;
+
+  roseStartX = event.clientX;
+  roseStartY = event.clientY;
+
+  roseInteraction.classList.add("dragging");
+  roseInteraction.setPointerCapture(event.pointerId);
+});
+
+roseInteraction.addEventListener("pointermove", (event) => {
+  if (!roseDragging) return;
+
+  const differenceX = event.clientX - roseStartX;
+  const differenceY = event.clientY - roseStartY;
+
+  roseRotationY += differenceX * 0.35;
+  roseRotationX -= differenceY * 0.2;
+
+  roseRotationY = Math.max(-28, Math.min(28, roseRotationY));
+  roseRotationX = Math.max(-12, Math.min(12, roseRotationX));
+
+  roseStartX = event.clientX;
+  roseStartY = event.clientY;
+
+  rosePhoto.style.setProperty("--tilt-y", `${roseRotationY}deg`);
+  rosePhoto.style.setProperty("--tilt-x", `${roseRotationX}deg`);
+});
+
+function stopRoseDragging() {
+  roseDragging = false;
+  roseInteraction.classList.remove("dragging");
+}
+
+roseInteraction.addEventListener("pointerup", stopRoseDragging);
+roseInteraction.addEventListener("pointercancel", stopRoseDragging);
 
 function openEnvelope() {
 
@@ -1081,7 +997,8 @@ function goTo(id) {
   });
 
   if (id === "flowers") {
-    makePetals();
+  makePetals();
+  bloomRose();
   }
 
 }
