@@ -634,7 +634,7 @@ h2 {
 
     <section class="screen" id="welcome">
 
-      <p class="script">Hello, you</p>
+      <p class="script">Hello, Hazel</p>
 
       <h2>A little something<br>just for you.</h2>
 
@@ -664,29 +664,43 @@ h2 {
 
     <!-- 3. CODE-GENERATED BURGUNDY ROSE -->
 
-    <section class="screen" id="flowers">
+<section class="screen" id="flowers">
 
-      
-<div class="rose-stage" id="roseStage">
-  <div class="rose-glow"></div>
-  <div id="rose3DCanvas"
-       aria-label="Interactive procedural 3D burgundy rose">
+  <p class="script">A flower, made for you</p>
+
+  <h2>Who needs flowers<br>when you can code them?</h2>
+
+  <div class="divider"></div>
+
+  <div class="rose-stage" id="roseStage">
+    <div class="rose-glow"></div>
+    <div id="rose3DCanvas"
+         aria-label="Interactive 3D burgundy rose">
+    </div>
   </div>
-</div>
 
+  <p class="rose-hint">
+    DRAG TO ROTATE · EXPLORE THE FLOWER
+  </p>
 
-<p class="rose-hint">
-  DRAG TO ROTATE · EXPLORE THE FLOWER
-</p>
+  <p class="rose-caption">A burgundy rose, just for you.</p>
 
-<p class="rose-hint">DRAG TO GENTLY ROTATE</p>
+  <p class="subtitle">
+    It may be made of code, but the thought behind it is real.
+    I made this with you in mind.
+  </p>
 
-      <p class="rose-caption">A burgundy rose, just for you.</p>
+  <div class="center">
+    <button class="button" onclick="goTo('confession')">
+      READ MY LETTER
+    </button>
+  </div>
 
-      <p class="subtitle">
-        It may be made of code, but the thought behind it is real.
-        I made this with you in mind.
-      </p>
+  <p class="code-label">
+    <span>03</span> / SOMETHING THAT BLOOMS
+  </p>
+
+</section>
 
       <div class="center">
         <button class="button" onclick="goTo('confession')">
@@ -1019,17 +1033,31 @@ if (container) {
 
   // LIGHTING
 
-  scene.add(new THREE.AmbientLight(0xffc6d1, 1.35));
+    // DEEP BURGUNDY STUDIO LIGHTING
 
-  const keyLight = new THREE.DirectionalLight(0xffd7df, 3.2);
-  keyLight.position.set(-3, 6, 5);
+  scene.add(
+    new THREE.AmbientLight(0x5b1829, 0.75)
+  );
+
+  const keyLight = new THREE.DirectionalLight(
+    0xffd5dc,
+    1.45
+  );
+  keyLight.position.set(-3, 5, 5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xb52d50, 2.8);
+  const rimLight = new THREE.DirectionalLight(
+    0x6b1029,
+    1.15
+  );
   rimLight.position.set(4, 3, -4);
   scene.add(rimLight);
 
-  const softLight = new THREE.PointLight(0xffa0b5, 35, 12);
+  const softLight = new THREE.PointLight(
+    0x8c1735,
+    5,
+    10
+  );
   softLight.position.set(0, 3, 4);
   scene.add(softLight);
 
@@ -1043,10 +1071,10 @@ if (container) {
   const petalMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     vertexColors: true,
-    roughness: 0.38,
-    metalness: 0,
-    clearcoat: 0.32,
-    clearcoatRoughness: 0.3,
+    roughness: 0.48,
+metalness: 0,
+clearcoat: 0.18,
+clearcoatRoughness: 0.42,
     side: THREE.DoubleSide
   });
 
@@ -1061,7 +1089,7 @@ if (container) {
     roughness: 0.78
   });
 
-  // CREATE A CURVED PETAL SURFACE
+  // REALISTIC CURVED ROSE PETAL GEOMETRY
 
   function createPetal({
     angle,
@@ -1071,6 +1099,9 @@ if (container) {
     baseY,
     rise,
     color,
+    curl = 0.08,
+    cup = 0.20,
+    edgeLift = 0.10,
     opening = true
   }) {
     const geometry = new THREE.BufferGeometry();
@@ -1079,8 +1110,8 @@ if (container) {
     const colors = [];
     const indices = [];
 
-    const rows = 22;
-    const columns = 16;
+    const rows = 30;
+    const columns = 22;
 
     const radialX = Math.sin(angle);
     const radialZ = Math.cos(angle);
@@ -1089,32 +1120,46 @@ if (container) {
     const tangentZ = -Math.sin(angle);
 
     const dark = new THREE.Color(color);
-    const light = new THREE.Color(0xc65a72);
+    const highlight = new THREE.Color(0x4b071b);
 
     for (let i = 0; i <= rows; i++) {
       const v = i / rows;
 
+      // Broad, rounded petal body with a softer tip.
       const widthShape =
-        Math.pow(Math.sin(Math.PI * v), 0.72) *
-        (0.35 + 0.65 * v);
+        Math.pow(Math.sin(Math.PI * v), 0.58) *
+        (0.42 + 0.58 * v);
 
       for (let j = 0; j <= columns; j++) {
         const u = (j / columns) * 2 - 1;
 
         const halfWidth = width * widthShape;
-        const sideways = u * halfWidth;
+
+        // The petal bends sideways as it rises.
+        const spiralBend =
+          curl * v * v * (1 - Math.abs(u) * 0.22);
+
+        const sideways =
+          u * halfWidth + spiralBend;
 
         const radialDistance =
           baseRadius + v * length;
 
-        const edgeCurl =
-          Math.pow(Math.abs(u), 3) * 0.13 * v;
+        // Raised edges create the natural cup of a rose petal.
+        const cupping =
+          (1 - u * u) *
+          cup *
+          Math.sin(Math.PI * v);
 
-        const cup =
-          (1 - u * u) * 0.17 * Math.sin(v * Math.PI);
+        const curledEdge =
+          Math.pow(Math.abs(u), 2.4) *
+          edgeLift *
+          Math.sin(Math.PI * v);
 
-        const tipCurl =
-          Math.pow(v, 3) * 0.07;
+        const foldedTip =
+          Math.pow(v, 4) *
+          0.055 *
+          (1 - u * u);
 
         const x =
           radialX * radialDistance +
@@ -1127,20 +1172,21 @@ if (container) {
         const y =
           baseY +
           rise * v +
-          cup +
-          edgeCurl +
-          tipCurl;
+          cupping +
+          curledEdge +
+          foldedTip;
 
         positions.push(x, y, z);
 
-        const shade = Math.min(
-          1,
-          0.68 + v * 0.24 + (1 - Math.abs(u)) * 0.1
-        );
+        // Keep the flower dark burgundy, with restrained highlights.
+        const centerShade =
+          (1 - Math.abs(u)) * 0.16;
+
+        const tipShade = v * 0.08;
 
         const vertexColor = dark.clone().lerp(
-          light,
-          Math.max(0, Math.min(0.55, shade - 0.65))
+          highlight,
+          centerShade + tipShade
         );
 
         colors.push(
@@ -1186,14 +1232,14 @@ if (container) {
 
       petalMeshes.push({
         mesh,
-        delay: Math.random() * 0.18
+        delay: Math.random() * 0.22
       });
     }
 
     return mesh;
   }
 
-  // OUTER PETALS
+  // OVERLAPPING PETAL LAYERS
 
   function createPetalLayer(
     count,
@@ -1203,84 +1249,131 @@ if (container) {
     baseY,
     rise,
     color,
-    offset = 0
+    offset = 0,
+    curl = 0.08,
+    cup = 0.20,
+    spiral = 0.08
   ) {
     for (let i = 0; i < count; i++) {
       const angle =
-        (i / count) * Math.PI * 2 + offset;
+        (i / count) * Math.PI * 2 +
+        offset +
+        i * spiral;
+
+      const variation =
+        0.94 + Math.random() * 0.12;
 
       createPetal({
         angle,
-        length: length * (0.9 + Math.random() * 0.2),
-        width: width * (0.9 + Math.random() * 0.2),
+        length: length * variation,
+        width: width * variation,
         baseRadius,
-        baseY,
+        baseY: baseY + (i % 3) * 0.012,
         rise,
-        color
+        color,
+        curl,
+        cup,
+        edgeLift: 0.13
       });
     }
   }
 
-  // FOUR LAYERS OF BURGUNDY PETALS
+  // OUTER PETALS: OPEN AND GENTLY CURVED
 
   createPetalLayer(
-    11, 0.95, 0.43, 0.04, 2.02, 0.15,
-    0x580018, 0.1
+    9,
+    0.91,
+    0.43,
+    0.035,
+    2.00,
+    0.10,
+    0x26000b,
+    0.10,
+    0.07,
+    0.24,
+    0.04
   );
+
+  // SECOND LAYER: OVERLAPPING PETALS
 
   createPetalLayer(
-    9, 0.79, 0.39, 0.02, 2.10, 0.27,
-    0x790020, 0.3
+    8,
+    0.76,
+    0.40,
+    0.025,
+    2.07,
+    0.19,
+    0x3b0012,
+    0.32,
+    0.13,
+    0.27,
+    0.11
   );
+
+  // THIRD LAYER: TURNING INWARD
 
   createPetalLayer(
-    7, 0.64, 0.34, 0.01, 2.17, 0.38,
-    0x990d32, 0.1
+    7,
+    0.60,
+    0.34,
+    0.015,
+    2.14,
+    0.25,
+    0x520018,
+    0.18,
+    0.19,
+    0.29,
+    0.17
   );
+
+  // INNER LAYER: TIGHTER PETALS
 
   createPetalLayer(
-    6, 0.49, 0.29, 0.00, 2.22, 0.46,
-    0xb21b40, 0.35
+    6,
+    0.45,
+    0.28,
+    0.008,
+    2.20,
+    0.30,
+    0x68001e,
+    0.48,
+    0.25,
+    0.31,
+    0.23
   );
 
-  // TIGHT INNER PETALS
+  // CENTER: CURLED PETALS FORMING THE ROSE SPIRAL
 
   createPetalLayer(
-    5, 0.35, 0.22, 0.00, 2.27, 0.48,
-    0x780019, 0.15
+    5,
+    0.32,
+    0.22,
+    0.002,
+    2.25,
+    0.32,
+    0x39000f,
+    0.25,
+    0.30,
+    0.34,
+    0.30
   );
 
-  // CENTRAL ROSE BUD
+  // SMALL DARK CENTER, MOSTLY NESTLED INSIDE THE PETALS
 
   const centerBud = new THREE.Mesh(
-    new THREE.SphereGeometry(0.19, 24, 24),
+    new THREE.SphereGeometry(0.095, 24, 24),
     new THREE.MeshPhysicalMaterial({
-      color: 0x680018,
-      roughness: 0.35,
-      clearcoat: 0.4
+      color: 0x260009,
+      roughness: 0.48,
+      clearcoat: 0.18
     })
   );
 
-  centerBud.position.set(0, 2.48, 0);
-  centerBud.scale.set(1, 0.72, 1);
+  centerBud.position.set(0, 2.43, 0);
+  centerBud.scale.set(1, 1.15, 0.9);
   flower.add(centerBud);
 
-  // STEM
 
-  const stemCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, -2.35, 0),
-    new THREE.Vector3(0.04, -1.35, 0.02),
-    new THREE.Vector3(-0.05, -0.4, 0),
-    new THREE.Vector3(0, 0.65, 0),
-    new THREE.Vector3(0, 2.12, 0)
-  ]);
-
-  const stem = new THREE.Mesh(
-    new THREE.TubeGeometry(stemCurve, 48, 0.055, 10, false),
-    stemMaterial
-  );
-
-  flower.add(stem);
 
   // SEPALS UNDER THE FLOWER
 
