@@ -203,7 +203,7 @@
 
 .envelope.open .seal {
   opacity: 0;
-}
+}.button {
       border: 1px solid var(--burgundy);
       background: var(--burgundy);
       color: #fff8ef;
@@ -244,15 +244,20 @@
       position: absolute;
       width: 76px;
       height: 76px;
-      animation: bloom .9s cubic-bezier(.2,.8,.2,1) both;
+      animation: bloom .9s cubic-bezier(.2,.8,.2,1) both,
+           sway 4s ease-in-out infinite alternate;
       transform-origin: center;
     }
-    .flower:nth-child(1) { left: 21%; top: 25%; transform: rotate(-18deg) scale(.9); animation-delay: .1s; }
-    .flower:nth-child(2) { left: 42%; top: 8%; transform: scale(1.08); animation-delay: .25s; }
-    .flower:nth-child(3) { left: 61%; top: 27%; transform: rotate(16deg) scale(.9); animation-delay: .4s; }
-    .flower:nth-child(4) { left: 32%; top: 43%; transform: rotate(10deg) scale(.78); animation-delay: .55s; }
-    .flower:nth-child(5) { left: 53%; top: 48%; transform: rotate(-12deg) scale(.8); animation-delay: .7s; }
+.flower:nth-of-type(2) { left: 21%; top: 25%; transform: rotate(-18deg) scale(.9); animation-delay: .1s; }
+.flower:nth-of-type(3) { left: 42%; top: 8%; transform: scale(1.08); animation-delay: .25s; }
+.flower:nth-of-type(4) { left: 61%; top: 27%; transform: rotate(16deg) scale(.9); animation-delay: .4s; }
+.flower:nth-of-type(5) { left: 32%; top: 43%; transform: rotate(10deg) scale(.78); animation-delay: .55s; }
+.flower:nth-of-type(6) { left: 53%; top: 48%; transform: rotate(-12deg) scale(.8); animation-delay: .7s; }
     @keyframes bloom { from { opacity: 0; scale: .2; } to { opacity: 1; } }
+    @keyframes sway {
+  from { translate: 0 0; }
+  to { translate: 0 -5px; }
+    }
     .petal {
       position: absolute;
       width: 29px; height: 39px;
@@ -425,7 +430,7 @@
         <div class="envelope-wrap" aria-hidden="true">
           <div class="envelope"><div class="seal">✿</div></div>
         </div>
-        <div class="center"><button class="button" onclick="goTo('welcome')">Open the letter</button></div>
+        <button class="button" onclick="openEnvelope()">Open the letter</button>
         <p class="small-note">Take your time. There's no rush.</p>
       </section>
 
@@ -495,14 +500,22 @@
   <button class="button secondary" onclick="replayExperience()">
     Read it again
   </button>
-</div> </section>
+</div>
+    </section>
     </div>
     <p class="footer">Made with care, and a little courage. &nbsp;❦</p>
   </main>
 
   <script>
     const screens = ["intro", "welcome", "flowers", "confession", "question"];
+function openEnvelope() {
+  const envelope = document.querySelector(".envelope");
+  envelope.classList.add("open");
 
+  setTimeout(() => {
+    goTo("welcome");
+  }, 850);
+}
     function goTo(id) {
       screens.forEach(screenId => {
         document.getElementById(screenId).classList.toggle("active", screenId === id);
