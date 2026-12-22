@@ -438,8 +438,23 @@
           <button class="button secondary" onclick="showResponse('friend')">As friends, please</button>
         </div>
         <div class="response-message" id="response" aria-live="polite"></div>
-        <p class="small-note">Your answer stays on this page; nothing is sent or saved.</p>
-      </section>
+
+<p class="small-note">Your answer stays on this page; nothing is sent or saved.</p>
+
+<div class="center" style="margin-top:25px">
+  <button class="button secondary" onclick="toggleReveal()">
+    Who made this?
+  </button>
+</div>
+
+<div class="identity-reveal" id="identityReveal">
+  <p>A little letter, made with sincerity…</p>
+  <div class="script">By Guian.</div>
+  <div class="divider"></div>
+  <button class="button secondary" onclick="replayExperience()">
+    Read it again
+  </button>
+</div> </section>
     </div>
     <p class="footer">Made with care, and a little courage. &nbsp;❦</p>
   </main>
@@ -467,6 +482,29 @@
       response.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
+    function toggleReveal() {
+  const reveal = document.getElementById("identityReveal");
+  reveal.classList.toggle("show");
+
+  if (reveal.classList.contains("show")) {
+    reveal.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+}
+
+function replayExperience() {
+  document.querySelector(".envelope").classList.remove("open");
+
+  document.getElementById("response").textContent = "";
+  document.getElementById("response").classList.remove("show");
+
+  document.getElementById("identityReveal").classList.remove("show");
+
+  goTo("intro");
+}
+    
     function makePetals() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       for (let i = 0; i < 13; i++) {
