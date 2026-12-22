@@ -335,28 +335,18 @@ h2 {
   color: var(--gold);
 }
 
-/* ROSE ARTWORK */
-
-/* PHOTOREALISTIC BURGUNDY ROSE */
+/* PHOTOGRAMMETRY 3D ROSE */
 
 .rose-stage {
   position: relative;
-  width: min(100%, 460px);
-  min-height: 460px;
-  margin: 20px auto 25px;
-  padding: 12px;
-  display: grid;
-  place-items: center;
+  width: min(100%, 480px);
+  height: 560px;
+  margin: 24px auto;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at center,
-      #42121f 0%,
-      #210b12 62%,
-      #10070b 100%);
   border: 1px solid rgba(196,161,107,.45);
-  box-shadow:
-    0 18px 45px rgba(0,0,0,.4),
-    inset 0 0 35px rgba(128,0,32,.2);
+  background:
+    radial-gradient(ellipse at center, #42121f, #160a10 75%);
+  box-shadow: 0 18px 45px rgba(0,0,0,.45);
 }
 
 .rose-stage::before {
@@ -368,76 +358,26 @@ h2 {
   z-index: 2;
 }
 
+.rose-3d-viewer {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.rose-stage.bloomed .rose-3d-viewer {
+  opacity: 1;
+}
+
 .rose-glow {
   position: absolute;
-  width: 75%;
-  height: 75%;
-  background: rgba(128,0,32,.2);
+  inset: 15%;
+  background: rgba(128,0,32,.25);
   filter: blur(65px);
   border-radius: 50%;
-  animation: glow 4s ease-in-out infinite alternate;
-}
-
-@keyframes glow {
-  from { opacity: .4; transform: scale(.85); }
-  to { opacity: .8; transform: scale(1.1); }
-}
-
-.rose-interaction {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  display: grid;
-  place-items: center;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.rose-interaction.dragging {
-  cursor: grabbing;
-}
-
-.rose-photo {
-  display: block;
-  width: 100%;
-  max-height: 540px;
-  object-fit: contain;
   pointer-events: none;
-  opacity: 0;
-  filter: blur(5px);
-  transform:
-    perspective(1000px)
-    rotateX(var(--tilt-x, 0deg))
-    rotateY(var(--tilt-y, 0deg))
-    scale(.72);
-  transform-origin: center;
-  transition:
-    opacity 1.4s ease,
-    filter 1.4s ease,
-    transform 1.5s cubic-bezier(.2,.8,.2,1);
-}
-
-.rose-stage.bloomed .rose-photo {
-  opacity: 1;
-  filter: blur(0);
-  transform:
-    perspective(1000px)
-    rotateX(var(--tilt-x, 0deg))
-    rotateY(var(--tilt-y, 0deg))
-    scale(1);
-  animation: roseSway 5s ease-in-out 1.5s infinite alternate;
-}
-
-.rose-interaction.dragging .rose-photo {
-  animation: none;
-  transition: none;
-}
-
-@keyframes roseSway {
-  from { translate: 0 0; }
-  to { translate: 0 -5px; }
 }
 
 .rose-hint {
@@ -445,7 +385,7 @@ h2 {
   text-align: center;
   letter-spacing: .2em;
   font-size: .72rem;
-  margin: 10px 0 18px;
+  margin: 12px 0 20px;
 }
 
 .rose-caption {
@@ -458,23 +398,10 @@ h2 {
 
 @media (max-width: 520px) {
   .rose-stage {
-    min-height: 390px;
-  }
-
-  .rose-photo {
-    max-height: 430px;
+    height: 470px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rose-photo {
-    animation: none !important;
-    opacity: 1;
-    filter: none;
-    transform: none;
-    transition: none;
-  }
-}
 
 
 /* LETTER */
@@ -736,20 +663,21 @@ h2 {
       </p>
 
       <div class="rose-stage" id="roseStage">
-
   <div class="rose-glow"></div>
 
-  <div class="rose-interaction" id="roseInteraction">
-    <img
-      src="burgundy-rose-visual.png"
-      class="rose-photo"
-      id="rosePhoto"
-      alt="A realistic deep burgundy rose"
-      draggable="false"
-    >
-  </div>
-
+  <iframe
+    class="rose-3d-viewer"
+    title="Photogrammetry 3D Red Rose"
+    src="https://sketchfab.com/models/74520e87c3ed46898668c83356dd9cfa/embed?autostart=1&ui_theme=dark&ui_infos=0"
+    allow="autoplay; fullscreen; xr-spatial-tracking"
+    allowfullscreen
+    loading="eager">
+  </iframe>
 </div>
+
+<p class="rose-hint">
+  DRAG TO ROTATE · EXPLORE THE FLOWER
+</p>
 
 <p class="rose-hint">DRAG TO GENTLY ROTATE</p>
 
@@ -913,15 +841,9 @@ const screens = [
   "confession",
   "question"
 ];
-  const roseStage = document.getElementById("roseStage");
-const roseInteraction = document.getElementById("roseInteraction");
-const rosePhoto = document.getElementById("rosePhoto");
+  
 
-let roseDragging = false;
-let roseStartX = 0;
-let roseStartY = 0;
-let roseRotationY = 0;
-let roseRotationX = 0;
+const roseStage = document.getElementById("roseStage");
 
 function bloomRose() {
   roseStage.classList.remove("bloomed");
@@ -929,48 +851,9 @@ function bloomRose() {
   requestAnimationFrame(() => {
     setTimeout(() => {
       roseStage.classList.add("bloomed");
-    }, 100);
+    }, 150);
   });
 }
-
-roseInteraction.addEventListener("pointerdown", (event) => {
-  roseDragging = true;
-
-  roseStartX = event.clientX;
-  roseStartY = event.clientY;
-
-  roseInteraction.classList.add("dragging");
-  roseInteraction.setPointerCapture(event.pointerId);
-});
-
-roseInteraction.addEventListener("pointermove", (event) => {
-  if (!roseDragging) return;
-
-  const differenceX = event.clientX - roseStartX;
-  const differenceY = event.clientY - roseStartY;
-
-  roseRotationY += differenceX * 0.35;
-  roseRotationX -= differenceY * 0.2;
-
-  roseRotationY = Math.max(-28, Math.min(28, roseRotationY));
-  roseRotationX = Math.max(-12, Math.min(12, roseRotationX));
-
-  roseStartX = event.clientX;
-  roseStartY = event.clientY;
-
-  rosePhoto.style.setProperty("--tilt-y", `${roseRotationY}deg`);
-  rosePhoto.style.setProperty("--tilt-x", `${roseRotationX}deg`);
-});
-
-function stopRoseDragging() {
-  roseDragging = false;
-  roseInteraction.classList.remove("dragging");
-}
-
-roseInteraction.addEventListener("pointerup", stopRoseDragging);
-roseInteraction.addEventListener("pointercancel", stopRoseDragging);
-
-function openEnvelope() {
 
   const envelope = document.querySelector(".envelope");
 
